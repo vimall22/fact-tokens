@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkProse } from "../src/index.js";
 import { expectRejected, problemsIn, storeFacts } from "./helpers.js";
+import { ISO_4217_LIST_ONE } from "./iso-4217.js";
 
 // A token's display already carries its unit, sign and currency ("USD 1,240.50", "14 tins").
 // Anything the model writes against a token can change the figure, so it is refused.
@@ -52,6 +53,14 @@ describe("currency next to a token", () => {
       expectRejected(`Allow ${code}{f2} for paint.`, "attached-to-token");
     },
   );
+
+  it("rejects every code in ISO 4217 List One, and the withdrawn codes still in use", () => {
+    expect(ISO_4217_LIST_ONE).toHaveLength(178);
+    for (const code of [...ISO_4217_LIST_ONE, "ANG", "BGN", "CUC", "HRK", "SLL", "ZWL"]) {
+      expect(problemsIn(`Allow ${code} {f2} for paint.`), `${code} before a token`).toContain("attached-to-token");
+      expect(problemsIn(`Allow {f2} ${code} for paint.`), `${code} after a token`).toContain("attached-to-token");
+    }
+  });
 
   it.each(["usd {f2}", "{f2} eur", "myr {f2}", "{f2} sgd"])("rejects a common code typed in lower case: %s", (text) => {
     expectRejected(`Allow ${text}.`, "attached-to-token");
