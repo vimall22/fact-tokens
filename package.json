@@ -1,0 +1,57 @@
+{
+  "name": "fact-tokens",
+  "version": "0.1.0",
+  "description": "Stop a language model from inventing numbers: it cites figures as tokens like {f3}, and the checker fills them from your facts and rejects any number written outside a token.",
+  "private": false,
+  "license": "MIT",
+  "author": "Vimallnath Kathirasan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vimall22/fact-tokens.git"
+  },
+  "homepage": "https://github.com/vimall22/fact-tokens#readme",
+  "bugs": {
+    "url": "https://github.com/vimall22/fact-tokens/issues"
+  },
+  "keywords": [
+    "llm",
+    "guardrails",
+    "hallucination",
+    "numbers",
+    "fact-checking",
+    "ai-agents",
+    "validation",
+    "zod"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.12"
+  }
+}
