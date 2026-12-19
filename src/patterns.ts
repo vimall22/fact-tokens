@@ -90,24 +90,26 @@ export const MS_ORDINARY =
   /\b(?:salah\s+satu|satu[\s\p{Pd}]+per[\s\p{Pd}]*satu|satu[\s\p{Pd}]+satunya|(?:ke)?dua[\s\p{Pd}]+dua|(?:tiga|enam|dua\s+belas)\s+bulan\s+(?:lepas|terakhir|yang\s+lalu|sebelumnya))\b/giu;
 
 // ---------------------------------------------------------------------------------------------
-// Chinese. Numerals have no word boundaries, so a figure is a run of numerals ("三百", "十二"),
-// a numeral before a measure or time word ("三天", "两家"), a percentage or a multiple, or a rank
-// ("第三"). "一" before an ordinary measure word is the article "a" ("一家供应商") and passes, as
+// Chinese, simplified and traditional. Numerals have no word boundaries, so a figure is a run
+// of numerals ("三百", "十二"), a numeral before a measure or time word ("三天", "两家", "兩個"),
+// a percentage or a multiple, or a rank ("第三"). "一" before an ordinary measure word is the article "a" ("一家供应商") and passes, as
 // do everyday words built on numerals (一起, 一定, 唯一, 千万, 万一, 十分).
 // ---------------------------------------------------------------------------------------------
 
-const ZH_NUMERAL = "[零〇一二两三四五六七八九十百千万亿]";
-const ZH_UNIT = "(?:个月|个|件|家|张|笔|份|次|天|日|号|周|星期|月|年|季度|季|克|公斤|千克|倍|成|位|条|批|款|项|名|种|小时|分钟|岁|元|块|令吉)";
-const ZH_TIME = "(?:天|日|周|星期|个月|月|年|季度|季|倍|成|克|公斤|小时)";
+const ZH_NUMERAL = "[零〇一二两兩三四五六七八九十百千万萬亿億]";
+const ZH_UNIT =
+  "(?:个月|個月|个|個|件|家|张|張|笔|筆|份|次|天|日|号|號|周|週|星期|月|年|季度|季|克|公斤|千克|倍|成|位|条|條|批|款|项|項|名|种|種|小时|小時|分钟|分鐘|岁|歲|元|块|塊|令吉)";
+const ZH_TIME = "(?:天|日|周|週|星期|个月|個月|月|年|季度|季|倍|成|克|公斤|小时|小時)";
 
 export const ZH_CARDINAL = new RegExp(
   [
     `${ZH_NUMERAL}{2,}`,
-    `[二两三四五六七八九十百千万亿]${ZH_UNIT}`,
+    `[二两兩三四五六七八九十百千万萬亿億]${ZH_UNIT}`,
     `一${ZH_TIME}`,
     "一半",
     `半${ZH_TIME}`,
     "半个月",
+    "半個月",
     "双倍",
     "翻倍",
     "加倍",
@@ -122,7 +124,7 @@ export const ZH_ORDINAL = new RegExp(`第${ZH_NUMERAL}+(?!步|件事)`, "u");
 // "千万" (must), "万一" (in case) and "一一" (one by one) pass only when no numeral touches them
 // ("三千万" is a figure). Reporting windows ("过去三个月") pass, as in English.
 export const ZH_ORDINARY = new RegExp(
-  `(?:过去|最近|近|前)(?:三|六|十二)个月|(?<!${ZH_NUMERAL})(?:千万|万一|一一)(?!${ZH_NUMERAL})`,
+  `(?:过去|過去|最近|近|前)(?:三|六|十二)[个個]月|(?<!${ZH_NUMERAL})(?:千万|千萬|万一|萬一|一一)(?!${ZH_NUMERAL})`,
   "gu",
 );
 
@@ -193,8 +195,8 @@ const TOKEN_PREFIX: readonly RegExp[] = [
   /(?!\p{Script=Han})[\p{L}\p{N}\p{Pd}]$/u,
   // A rank or ratio mark touching the token: "#{f1}", "/{f1}".
   /[#№/]$/u,
-  // Chinese rank or negative: "第{f1}", "负{f1}".
-  /(?:第|负)\s*$/u,
+  // Chinese rank or negative: "第{f1}", "负{f1}", "負{f1}".
+  /(?:第|负|負)\s*$/u,
   // A currency code or letter sign: "USD {f1}", "RM {f1}", "Rp {f1}".
   new RegExp(`(?<![\\p{L}\\p{N}])(?:${ISO_4217})\\s*$`, "u"),
   new RegExp(`(?<![\\p{L}\\p{N}])(?:${CURRENCY_LETTERS})\\.?\\s*$`, "iu"),
@@ -211,7 +213,7 @@ const TOKEN_SUFFIX: readonly RegExp[] = [
   // A ratio: "{f1}/kg", "{f1}/{f2}".
   /^\//u,
   // A Chinese measure word, magnitude or currency touching the token: "{f1}件", "{f1}万".
-  /^(?:[件个克天日号张家份笔次倍元块万亿千百吨斤周月年岁]|令吉|美元|欧元|英镑|日元|港元|新元|人民币|小时|分钟)/u,
+  /^(?:[件个個克天日号號张張家份笔筆次倍元块塊万萬亿億千百吨噸斤周週月年岁歲]|令吉|美元|欧元|歐元|英镑|英鎊|日元|港元|新元|人民币|人民幣|小时|小時|分钟|分鐘)/u,
   // A currency code, letter sign, currency name or unit after the token: "{f1} USD", "{f1} kg".
   new RegExp(`^\\s*(?:${ISO_4217})(?![\\p{L}\\p{N}])`, "u"),
   new RegExp(`^\\s*(?:${CURRENCY_LETTERS})(?![\\p{L}\\p{N}])`, "iu"),
