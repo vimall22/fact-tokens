@@ -32,6 +32,25 @@ describe("hostile input", () => {
   });
 });
 
+describe("long runs of combining marks", () => {
+  // Unicode normalization reorders each run of combining marks, which is quadratic in the run's
+  // length. These inputs took over a second at this size before runs were broken up.
+  it("handles a long run of marks of mixed classes", () => {
+    expect(timed(() => checkProse("a" + "\u0301\u0316".repeat(100_000), storeFacts()))).toBeLessThan(1000);
+  });
+
+  it("handles characters that only become marks when normalized", () => {
+    expect(timed(() => checkProse("a" + "\uFF9E\u0301".repeat(100_000), storeFacts()))).toBeLessThan(1000);
+  });
+
+  it("still sees figures after a long run of marks", () => {
+    const marks = "\u0301\u0316".repeat(40);
+    expectRejected(`a${marks} three orders are late.`, "number-words");
+    expectRejected(`a${marks} prices rose a few percent.`, "percent-or-currency");
+    expect(checkProse(`a${marks} {f1} left.`, storeFacts())).toBe(`a${marks} 14 tins left.`);
+  });
+});
+
 describe("tokens deep inside long text", () => {
   const long = "The quote arrived late and needs a second look before anyone approves it. ".repeat(10);
 

@@ -240,15 +240,29 @@ const TOKEN_SUFFIX: readonly RegExp[] = [
  */
 const NEIGHBOR_WINDOW = 128;
 
+// Characters that normalize into a combining mark: every mark, plus the only four other code
+// points whose decomposition starts with one (Thai and Lao AM, halfwidth katakana sound marks).
+const BECOMES_MARK = /[\p{M}\u0E33\u0EB3\uFF9E\uFF9F]{30}/gu;
+
+/**
+ * NFKC-normalize text for the rules. Normalizing reorders each run of combining marks, which
+ * takes time quadratic in the run's length, so first break every run after 30 marks with a
+ * combining grapheme joiner (U+034F), as Unicode's Stream-Safe Text Format does (UAX #15).
+ * The result is only matched against, never shown, so the joiners change nothing a reader sees.
+ */
+export function normalizeForRules(text: string): string {
+  return text.replace(BECOMES_MARK, "$&\u034F").normalize("NFKC");
+}
+
 /** The text just before a token, normalized for the attachment rules. */
 export function textBefore(part: string, index: number): string {
   const start = Math.max(0, index - NEIGHBOR_WINDOW);
-  return ((start > 0 ? "\u0000" : "") + part.slice(start, index)).normalize("NFKC");
+  return normalizeForRules((start > 0 ? "\u0000" : "") + part.slice(start, index));
 }
 
 /** The text just after a token, normalized for the attachment rules. */
 export function textAfter(part: string, end: number): string {
-  return part.slice(end, end + NEIGHBOR_WINDOW).normalize("NFKC");
+  return normalizeForRules(part.slice(end, end + NEIGHBOR_WINDOW));
 }
 
 /** Another token directly after this one: "{f1}{f2}" would read as one run of digits. */

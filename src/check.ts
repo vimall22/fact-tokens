@@ -16,6 +16,7 @@ import {
   ZH_ORDINARY,
   attachedAfter,
   attachedBefore,
+  normalizeForRules,
   textAfter,
   textBefore,
 } from "./patterns.js";
@@ -90,7 +91,7 @@ export function checkProse(input: string | readonly string[], facts: Facts, opti
     const digits = words.match(/\p{N}+/gu);
     if (digits) report("digits", `Digits outside fact tokens: ${digits.join(", ")}.`);
 
-    const normalized = words.normalize("NFKC");
+    const normalized = normalizeForRules(words);
     const claims = normalized
       .replace(EN_ACTION_FIRST, (phrase: string, action: string) => (EN_ACTION_KEEPS_CLAIM.test(action) ? phrase : action))
       .replace(EN_ORDINARY, " ")
