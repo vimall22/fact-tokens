@@ -67,6 +67,10 @@ describe("ordinary English that only looks numeric", () => {
     "At first the supplier agreed.",
     "Someone has to sign it.",
     "Prices are listed in dollars.",
+    "Several orders are late.",
+    "A few suppliers raised prices.",
+    "Most orders arrived on time.",
+    "None of the orders are late.",
   ])("accepts %s", (text) => {
     expectUnchanged(text);
   });
@@ -97,6 +101,7 @@ describe("percentages in English", () => {
     "The share is {f1}%.",
     "Most of the figure is percent of the budget.",
     "It rose a few pct.",
+    "Defects fell a few ‰.",
   ])("rejects %s", (text) => {
     expectRejected(text, "percent-or-currency");
   });
