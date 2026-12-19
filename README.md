@@ -139,7 +139,7 @@ fact-tokens is not on npm yet. Install it from GitHub:
 npm install github:vimall22/fact-tokens
 ```
 
-npm builds the package on install. It needs Node 20 or later and is ESM only.
+npm builds the package on install, with its `prepare` script. If your npm holds back install scripts, allow this one with `npm approve-scripts fact-tokens`. It needs Node 20 or later and is ESM only.
 
 ## API
 
