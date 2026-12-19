@@ -57,3 +57,37 @@ describe("README examples", () => {
     expect(render(countChanged)).toBeNull();
   });
 });
+
+describe("README known limits", () => {
+  // These pass on purpose or by known gap. If a rule changes so one is rejected, update the
+  // README's "Known limits" list with it.
+  it.each([
+    ["a reporting window", "Over the last three months the rate rose."],
+    ["a Roman numeral in Latin letters", "Phase XII is late."],
+    ["number words in another language", "Il y a trois commandes en retard."],
+    ["a word that qualifies a figure", "About {f2} is due, under {f2} if we wait."],
+    ["a fraction outside the patterns", "The supplier calls at a quarter past the hour."],
+  ])("lets %s through: %s", (_name, text) => {
+    expect(() => checkProse(text, readmeFacts())).not.toThrow();
+  });
+
+  it("rejects literal braces, as in JSON", () => {
+    expect(() => checkProse('Send {"status": "late"} to the supplier.', readmeFacts())).toThrow(FactTokenError);
+  });
+});
+
+describe("README: values stay in your code", () => {
+  it("keeps a registered value out of the Fact and out of all()", () => {
+    const facts = new Facts();
+    const quantity = facts.add("Suggested order quantity", "40 boxes", 40);
+    expect(quantity).toEqual({ id: "f1", label: "Suggested order quantity", display: "40 boxes" });
+    expect(JSON.stringify(facts.all())).not.toContain("40,");
+    expect(facts.value(quantity.id)).toBe(40);
+  });
+
+  it("does not restore values with Facts.from", () => {
+    const facts = new Facts();
+    facts.add("Suggested order quantity", "40 boxes", 40);
+    expect(Facts.from(facts.all()).value("f1")).toBeUndefined();
+  });
+});
