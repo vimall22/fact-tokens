@@ -19,6 +19,9 @@ describe("English number words", () => {
     "Order a dozen tins.",
     "Zero returns this week.",
     "Twice as late as usual.",
+    "A third of the orders are late.",
+    "A quarter of the stock is damaged.",
+    "Two thirds of the stock sold.",
   ])("rejects the spelled-out figure in %s", (text) => {
     expectRejected(text, "number-words");
   });
@@ -71,6 +74,7 @@ describe("ordinary English that only looks numeric", () => {
     "A few suppliers raised prices.",
     "Most orders arrived on time.",
     "None of the orders are late.",
+    "A third supplier also quoted.",
   ])("accepts %s", (text) => {
     expectUnchanged(text);
   });

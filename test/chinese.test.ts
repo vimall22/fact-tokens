@@ -14,6 +14,8 @@ describe("Chinese numerals", () => {
     ["half a month", "等了半个月。"],
     ["double", "价格翻倍了。"],
     ["a numeral with zero", "仓库里有一〇二。"],
+    ["one third", "三分之一的订单迟交。"],
+    ["one tenth", "十分之一的货有问题。"],
   ])("rejects %s: %s", (_name, text) => {
     expectRejected(text, "number-words");
   });

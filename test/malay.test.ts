@@ -13,6 +13,7 @@ describe("Malay number words", () => {
     ["eleven orders", "Sebelas pesanan lewat."],
     ["zero returns", "Pulangan sifar minggu ini."],
     ["double the price", "Harganya berganda."],
+    ["a third", "Sepertiga pesanan lewat."],
   ])("rejects %s: %s", (_name, text) => {
     expectRejected(text, "number-words");
   });

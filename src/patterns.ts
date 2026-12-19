@@ -35,6 +35,8 @@ export const EN_ORDINAL = new RegExp(
     `\\bthe\\s+${EN_ORDINAL_WORD}\\s+(?!step\\b|thing\\b)\\p{L}+`,
     // A finishing order: "finished first", "arrived second".
     `\\b(?:finished|arrived|came|ranked|placed|delivered|landed|quoted)\\s+(?:the\\s+)?${EN_ORDINAL_WORD}\\b`,
+    // A fraction: "a third of the orders", "a quarter of the stock" (but "a third supplier" passes).
+    `\\ba\\s+(?:third|quarter|fourth|fifth|sixth|seventh|eighth|ninth|tenth|hundredth|thousandth)\\s+of\\b`,
   ].join("|"),
   "iu",
 );
@@ -74,7 +76,7 @@ export const EN_ACTION_KEEPS_CLAIM = /\b(?:if|whether|who|when)\b|\b(?:the|a|an)
 // ---------------------------------------------------------------------------------------------
 
 export const MS_CARDINAL =
-  /\b(?:sifar|satu|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh|sebelas|belas|puluh|puluhan|seratus|ratus|ratusan|seribu|ribu|ribuan|sejuta|juta|jutaan|bilion|trilion|separuh|setengah|sekali\s+ganda|dua\s+kali\s+ganda|berganda)\b/iu;
+  /\b(?:sifar|satu|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh|sebelas|belas|puluh|puluhan|seratus|ratus|ratusan|seribu|ribu|ribuan|sejuta|juta|jutaan|bilion|trilion|separuh|setengah|seper(?:dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh)|sekali\s+ganda|dua\s+kali\s+ganda|berganda)\b/iu;
 
 const MS_ORDINAL_WORD = "(?:pertama|kedua|ketiga|keempat|kelima|keenam|ketujuh|kelapan|kesembilan|kesepuluh)";
 
@@ -117,6 +119,8 @@ export const ZH_CARDINAL = new RegExp(
     "翻倍",
     "加倍",
     "百分之",
+    // A fraction: "三分之一" (one third).
+    `${ZH_NUMERAL}分之`,
   ].join("|"),
   "u",
 );
