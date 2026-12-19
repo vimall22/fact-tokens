@@ -160,6 +160,7 @@ Checks model text and fills its tokens. Pass a string to get a string back, or a
 - `options.maxFacts`: the most different facts the answer may cite, counted across every part. Citing one fact twice counts once. No limit by default.
 - If the word just before a token repeats the first word of its display ("About {f1}" with display "about USD 230"), the repeat is dropped.
 - Throws `FactTokenError` listing every problem found.
+- Runs in time linear in the length of the text, however many tokens it has, so it is safe to run on untrusted model output.
 
 ### `FactTokenError`
 

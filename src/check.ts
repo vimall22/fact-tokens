@@ -16,6 +16,8 @@ import {
   ZH_ORDINARY,
   attachedAfter,
   attachedBefore,
+  textAfter,
+  textBefore,
 } from "./patterns.js";
 
 /** Options for `checkProse`. */
@@ -67,8 +69,8 @@ export function checkProse(input: string | readonly string[], facts: Facts, opti
     const words = part.replace(TOKEN, (token: string, id: string, index: number) => {
       if (facts.get(id)) used.add(id);
       else report("unknown-fact", `Unknown fact ${token}.`);
-      const before = part.slice(0, index).normalize("NFKC");
-      const after = part.slice(index + token.length).normalize("NFKC");
+      const before = textBefore(part, index);
+      const after = textAfter(part, index + token.length);
       if (TOKEN_TOUCHES_TOKEN.test(after)) {
         report("touching-tokens", "Put a word or punctuation between two fact tokens.");
       } else if (attachedBefore(before) || attachedAfter(after)) {
@@ -106,21 +108,36 @@ export function checkProse(input: string | readonly string[], facts: Facts, opti
   return typeof input === "string" ? (rendered[0] as string) : rendered;
 }
 
+/** How much of the filled text the repeated-word check reads. */
+const TAIL = 128;
+
 /** Replace each token with its display. Only called once every token is known to resolve. */
 function fill(part: string, facts: Facts): string {
-  let rendered = "";
+  const pieces: string[] = [];
+  // The last few characters written so far. Reading only this keeps filling linear however
+  // many tokens there are; a word longer than the tail is not found, so its repeat is kept.
+  let tail = "";
+  let cut = false;
+  const write = (text: string) => {
+    pieces.push(text);
+    const joined = tail + text;
+    cut ||= joined.length > TAIL;
+    tail = joined.length > TAIL ? joined.slice(-TAIL) : joined;
+  };
+
   let from = 0;
   for (const match of part.matchAll(TOKEN)) {
-    rendered += part.slice(from, match.index);
+    write(part.slice(from, match.index));
     let display = facts.get(match[1] ?? "")?.display ?? match[0];
     // "About {f1}" with display "about USD 230" reads "About USD 230", not "About about USD 230".
     const lead = display.match(/^(\p{L}+)\s+/u);
-    const lastWord = rendered.match(/(?:^|[^\p{L}])(\p{L}+)\s+$/u);
+    const lastWord = tail.match(cut ? /[^\p{L}](\p{L}+)\s+$/u : /(?:^|[^\p{L}])(\p{L}+)\s+$/u);
     if (lead?.[1] && lastWord?.[1] && lead[1].toLowerCase() === lastWord[1].toLowerCase()) {
       display = display.slice(lead[0].length);
     }
-    rendered += display;
+    write(display);
     from = match.index + match[0].length;
   }
-  return rendered + part.slice(from);
+  pieces.push(part.slice(from));
+  return pieces.join("");
 }

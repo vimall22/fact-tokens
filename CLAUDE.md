@@ -14,7 +14,7 @@ A small TypeScript library: a language model cites figures only as tokens like `
 - `src/facts.ts`: `Facts`, `factSchema`, `FactTokenError`, `factsStillMatch`.
 - `src/check.ts`: `checkProse` and `citedFactIds`.
 - `src/index.ts`: the public API. Anything not exported here is internal.
-- `test/`: one file per concern. `test/readme.test.ts` keeps the README examples true.
+- `test/`: one file per concern. `test/readme.test.ts` keeps the README examples true; `test/languages.test.ts` shows every rejection class in all three languages.
 
 ## The design rule
 
@@ -22,6 +22,7 @@ A small TypeScript library: a language model cites figures only as tokens like `
 - When unsure, reject. A false rejection costs a retry; a missed figure costs a wrong number in front of a person.
 - Every new rule gets two tests: a sentence it must reject, and an ordinary sentence it must still pass.
 - Error messages are written for the model, so they can be sent back as-is. Keep them short and plain.
+- Model text is untrusted input: keep the check linear in its length. No lazy run followed by `\s+`, and rules about a token's neighbors read only the window around it. `test/limits.test.ts` guards this.
 - zod is the only runtime dependency. Keep the public API small and documented with TSDoc.
 
 ## Writing

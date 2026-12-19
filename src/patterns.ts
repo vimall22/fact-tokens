@@ -62,8 +62,10 @@ export const EN_ORDINARY = new RegExp(
 
 // "Check the late order first." orders actions. "Check who arrived first." claims a rank, so
 // the trailing "first" is dropped only when the sentence is a plain instruction.
+// The middle run is greedy and ends in a single \s, so a long run of spaces cannot be split
+// many ways (a lazy run followed by \s+ made this quadratic on hostile input).
 export const EN_ACTION_FIRST =
-  /((?:^|[.!?]\s+)(?:check|review|compare|open|read|confirm|verify)\b[^.!?]*?\s+)first(?=\s*(?:[.!?]|$))/giu;
+  /((?:^|[.!?]\s+)(?:check|review|compare|open|read|confirm|verify)\b[^.!?]*\s)first(?=\s*(?:[.!?]|$))/giu;
 export const EN_ACTION_KEEPS_CLAIM = /\b(?:if|whether|who|when)\b|\b(?:the|a|an)\s*$/iu;
 
 // ---------------------------------------------------------------------------------------------
@@ -92,8 +94,9 @@ export const MS_ORDINARY =
 // ---------------------------------------------------------------------------------------------
 // Chinese, simplified and traditional. Numerals have no word boundaries, so a figure is a run
 // of numerals ("三百", "十二"), a numeral before a measure or time word ("三天", "两家", "兩個"),
-// a percentage or a multiple, or a rank ("第三"). "一" before an ordinary measure word is the article "a" ("一家供应商") and passes, as
-// do everyday words built on numerals (一起, 一定, 唯一, 千万, 万一, 十分).
+// a percentage or a multiple, or a rank ("第三"). "一" before an ordinary measure word is the
+// article "a" ("一家供应商") and passes, as do everyday words built on numerals (一起, 一定,
+// 唯一, 千万, 万一, 十分).
 // ---------------------------------------------------------------------------------------------
 
 const ZH_NUMERAL = "[零〇一二两兩三四五六七八九十百千万萬亿億]";
@@ -220,6 +223,25 @@ const TOKEN_SUFFIX: readonly RegExp[] = [
   new RegExp(`^\\s*(?:${CURRENCY_WORDS})(?![\\p{L}\\p{N}])`, "iu"),
   new RegExp(`^\\s*(?:${UNITS})${NOT_A_WORD_AFTER}`, "iu"),
 ];
+
+/**
+ * How much text on each side of a token the attachment rules read. Every rule looks only at
+ * the few characters next to the token, so a window keeps the check linear in the length of
+ * the text however many tokens it has. The start of a cut window is marked so a Markdown
+ * bullet is only ever recognized at a real line start.
+ */
+const NEIGHBOR_WINDOW = 128;
+
+/** The text just before a token, normalized for the attachment rules. */
+export function textBefore(part: string, index: number): string {
+  const start = Math.max(0, index - NEIGHBOR_WINDOW);
+  return ((start > 0 ? "\u0000" : "") + part.slice(start, index)).normalize("NFKC");
+}
+
+/** The text just after a token, normalized for the attachment rules. */
+export function textAfter(part: string, end: number): string {
+  return part.slice(end, end + NEIGHBOR_WINDOW).normalize("NFKC");
+}
 
 /** Another token directly after this one: "{f1}{f2}" would read as one run of digits. */
 export const TOKEN_TOUCHES_TOKEN = /^\{f[1-9]\d*\}/u;
