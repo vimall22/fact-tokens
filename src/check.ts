@@ -16,6 +16,7 @@ import {
   ZH_ORDINARY,
   attachedAfter,
   attachedBefore,
+  joinedToNextToken,
   normalizeForRules,
   textAfter,
   textBefore,
@@ -76,8 +77,8 @@ export function checkProse(input: string | readonly string[], facts: Facts, opti
       else report("unknown-fact", `Unknown fact ${token}.`);
       const before = textBefore(part, index);
       const after = textAfter(part, index + token.length);
-      if (TOKEN_TOUCHES_TOKEN.test(after)) {
-        report("touching-tokens", "Put a word or punctuation between two fact tokens.");
+      if (TOKEN_TOUCHES_TOKEN.test(after) || joinedToNextToken(part, index + token.length)) {
+        report("touching-tokens", "Separate fact tokens with a space or a word, not a mark that joins numbers.");
       } else if (attachedBefore(before) || attachedAfter(after)) {
         report(
           "attached-to-token",

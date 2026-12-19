@@ -71,6 +71,24 @@ describe("token problems", () => {
     expectRejected("Order {f1}{f2} today.", "touching-tokens");
   });
 
+  it.each([
+    ["a decimal point", "Order {f1}.{f4} today."],
+    ["a thousands comma", "Order {f1},{f4} today."],
+    ["a colon, as in a time", "Deliver at {f1}:{f4} today."],
+    ["a hyphen, as in a range", "Order {f1}-{f4} today."],
+    ["an en dash, as in a range", "Order {f1}–{f4} today."],
+    ["an apostrophe, as a thousands mark", "Order {f1}'{f4} today."],
+  ])("rejects two tokens joined by %s: %s", (_name, text) => {
+    expectRejected(text, "touching-tokens");
+  });
+
+  it("accepts a list of tokens with a comma and a space", () => {
+    const facts = storeFacts();
+    expect(checkProse("{f1}, {f2} and {f3}", facts)).toBe("14 tins, USD 1,240.50 and May 4, 2027");
+    expect(checkProse("{f1}; {f2}", facts)).toBe("14 tins; USD 1,240.50");
+    expect(checkProse("{f1}: {f2}", facts)).toBe("14 tins: USD 1,240.50");
+  });
+
   it("accepts two tokens with a space, a word or punctuation between them", () => {
     const facts = storeFacts();
     expect(checkProse("{f1}, {f2}", facts)).toBe("14 tins, USD 1,240.50");

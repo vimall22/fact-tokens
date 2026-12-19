@@ -51,6 +51,17 @@ describe("Chinese with tokens", () => {
     expect(checkProse("油漆还剩{f1}，请在{f3}前补货。", storeFacts())).toBe("油漆还剩14 tins，请在May 4, 2027前补货。");
   });
 
+  it("rejects two tokens joined into one figure", () => {
+    expectRejected("价格是{f1}.{f4}。", "touching-tokens");
+    expectRejected("时间是{f1}:{f4}。", "touching-tokens");
+  });
+
+  it("accepts Chinese clause punctuation between tokens, with no space", () => {
+    expect(problemsIn("{f1}、{f2}和{f3}都要确认。")).toEqual([]);
+    expect(problemsIn("{f1}，{f2}。")).toEqual([]);
+    expect(problemsIn("{f1}：{f2}。")).toEqual([]);
+  });
+
   it("rejects a numeral glued to everyday words", () => {
     // "千万" alone means "must"; with a numeral before it, it is thirty million.
     expectRejected("预算是三千万。", "number-words");

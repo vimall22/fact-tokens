@@ -268,6 +268,19 @@ export function textAfter(part: string, end: number): string {
 /** Another token directly after this one: "{f1}{f2}" would read as one run of digits. */
 export const TOKEN_TOUCHES_TOKEN = /^\{f[1-9]\d*\}/u;
 
+/**
+ * Another token joined to this one, with no space, by a mark that builds numbers: "{f1}.{f2}"
+ * reads "14.14", "{f1},{f2}" like a thousands group, "{f1}:{f2}" like a time, "{f1}-{f2}" like a
+ * range. Read from the raw text, so Chinese clause punctuation ("{f1}，{f2}", "{f1}：{f2}",
+ * "{f1}、{f2}") still passes; normalizing would turn "，" and "：" into "," and ":".
+ */
+const TOKEN_JOINED_TO_TOKEN = /^(?:[.,:'’·٫٬．]|\p{Pd})\{f[1-9]\d*\}/u;
+
+/** True when the token ending at `end` is joined to the next token by a number-building mark. */
+export function joinedToNextToken(part: string, end: number): boolean {
+  return TOKEN_JOINED_TO_TOKEN.test(part.slice(end, end + 16));
+}
+
 // A Markdown list bullet ("- {f1} is due today") is not a minus sign.
 const BULLET_BEFORE = /(?:^|\n)[ \t]*[-+*•][ \t]+$/u;
 

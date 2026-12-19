@@ -55,6 +55,15 @@ describe("Malay percentages and money", () => {
     expectRejected("Bayar {f2} sen hari ini.", "attached-to-token");
   });
 
+  it("rejects two tokens joined into one figure", () => {
+    expectRejected("Harga {f1},{f4} sahaja.", "touching-tokens");
+    expectRejected("Hantar pada {f1}:{f4} pagi.", "touching-tokens");
+  });
+
+  it("accepts a list of tokens with a comma and a space", () => {
+    expect(problemsIn("{f1}, {f2} dan {f3} sudah lewat.")).toEqual([]);
+  });
+
   it("fills tokens in a Malay sentence", () => {
     expect(checkProse("Tinggal {f1} sahaja. Pesan sebelum {f3}.", storeFacts())).toBe(
       "Tinggal 14 tins sahaja. Pesan sebelum May 4, 2027.",

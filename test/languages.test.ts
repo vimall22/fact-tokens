@@ -10,6 +10,7 @@ const cases: [ProblemCode, string, string, string][] = [
   ["unknown-fact", "{f99} are late.", "{f99} lewat.", "{f99}迟交了。"],
   ["malformed-token", "Order { f1 } today.", "Pesan { f1 } hari ini.", "今天订{ f1 }。"],
   ["touching-tokens", "Order {f1}{f2} today.", "Pesan {f1}{f2} hari ini.", "今天订{f1}{f2}。"],
+  ["touching-tokens", "Order {f1}.{f2} today.", "Pesan {f1},{f2} hari ini.", "价格是{f1}.{f2}。"],
   ["attached-to-token", "Allow USD {f2}.", "Bayar RM {f2}.", "预算是{f2}万。"],
   ["digits", "Order 40 tins.", "Pesan 40 tin.", "订40罐。"],
   ["number-words", "Order forty tins.", "Pesan empat puluh tin.", "订四十罐。"],
