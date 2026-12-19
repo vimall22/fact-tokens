@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkProse } from "../src/index.js";
+import { Facts, checkProse } from "../src/index.js";
 import { expectRejected, problemsIn, storeFacts } from "./helpers.js";
 import { ISO_4217_LIST_ONE } from "./iso-4217.js";
 
@@ -109,8 +109,10 @@ describe("units and magnitudes next to a token", () => {
   );
 
   it("does not mistake the start of a word for a unit", () => {
+    const counts = new Facts();
+    const shirts = counts.add("T-shirts to reorder", "40");
+    expect(checkProse(`Order {${shirts.id}} t-shirts.`, counts)).toBe("Order 40 t-shirts.");
     const facts = storeFacts();
-    expect(checkProse("Order {f1} t-shirts.", facts)).toBe("Order 14 tins t-shirts.");
     expect(checkProse("{f1} might last the week.", facts)).toBe("14 tins might last the week.");
     expect(checkProse("{f1} go out today.", facts)).toBe("14 tins go out today.");
   });
