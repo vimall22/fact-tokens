@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The shape of one fact as the model sees it: an id to cite, a label that says what the figure
+ * The shape of one fact as the model sees it: an ID to cite, a label that says what the figure
  * is, and the display text that replaces the token. Use it to validate facts you load back from
  * storage or receive from another service.
  */
@@ -58,7 +58,7 @@ export class FactTokenError extends Error {
  * The table of figures a model may cite. Register each figure with `add` before you prompt the
  * model, send `all()` with the prompt, then pass the same table to `checkProse`.
  *
- * Ids are local to one table: `f1` in one generation means nothing in the next. Adding the same
+ * IDs are local to one table: `f1` in one generation means nothing in the next. Adding the same
  * label, display and value twice returns the fact that is already there.
  *
  * @example
@@ -74,8 +74,9 @@ export class Facts {
 
   /**
    * Rebuild a table from facts saved earlier (for example, next to a saved answer), keeping
-   * their ids so the saved tokens still resolve. Throws a `ZodError` if the list is not an array
-   * of facts or repeats an id. Facts added afterwards get ids after the highest saved one.
+   * their IDs so the saved tokens still resolve. Throws a `ZodError` if the list is not an array
+   * of facts or repeats an ID. Facts added afterwards get IDs after the highest saved one.
+   * Values are not restored, since a saved `Fact` does not carry one.
    */
   static from(saved: unknown): Facts {
     const facts = new Facts();
@@ -95,7 +96,8 @@ export class Facts {
    * @param display The exact text that replaces the token in the answer ("3 orders", "USD 1,240.50").
    *   Put the unit, sign and currency here: the checker refuses them next to a token.
    * @param value Optional machine value behind the display. Read it back with `value(id)` when the
-   *   model picks a figure by id (for example, which quantity to order) and your code needs the number.
+   *   model picks a figure by ID (for example, which quantity to order) and your code needs the number.
+   *   It is kept in the table, not in the returned `Fact`, so `all()` never sends it to the model.
    */
   add(label: string, display: string, value?: number): Fact {
     const key = keyOf(label, display, value);
@@ -108,7 +110,7 @@ export class Facts {
     return fact;
   }
 
-  /** The fact with this id, if there is one. */
+  /** The fact with this ID, if there is one. */
   get(id: string): Fact | undefined {
     return this.#byId.get(id);
   }
@@ -118,7 +120,7 @@ export class Facts {
     return this.#values.get(id);
   }
 
-  /** Every fact, in the order they were added. This is the table to send to the model. */
+  /** Every fact, in the order they were added, without values. This is the table to send to the model. */
   all(): Fact[] {
     return [...this.#byId.values()];
   }
@@ -129,8 +131,9 @@ function keyOf(label: string, display: string, value: number | undefined): strin
 }
 
 /**
- * True when every saved fact still exists, with the same label and display, among the current
- * facts. Ids are ignored: they are local to a generation. Use it to decide whether a saved answer
+ * True when every saved fact still exists, with the same label and display text, among the
+ * current facts. IDs and values are ignored: IDs are local to a generation, and values are not
+ * part of a `Fact`. Use it to decide whether a saved answer
  * is still true before you show it again. Pass only the saved facts the answer cites (see
  * `citedFactIds`), so a change to a figure it never used does not throw the answer away.
  */

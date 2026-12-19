@@ -1,6 +1,6 @@
 /**
- * fact-tokens: a model never writes a figure. It cites facts as tokens like `{f3}`, and
- * `checkProse` fills each token from your facts table and rejects any number written outside one.
+ * fact-tokens: a model cites figures as tokens like `{f3}` instead of writing them. `checkProse`
+ * fills each token from your facts table and rejects the figures its rules detect outside one.
  *
  * @packageDocumentation
  */

@@ -23,13 +23,14 @@ import {
 /** Options for `checkProse`. */
 export interface CheckOptions {
   /**
-   * The most different facts the answer may cite, counted across every part. Citing the same
-   * fact twice counts once. Use it to keep short answers focused. No limit by default.
+   * The maximum number of distinct facts the answer may cite, counted across every part.
+   * Citing the same fact twice counts once. Use it to keep short answers focused. No limit by
+   * default.
    */
   readonly maxFacts?: number;
 }
 
-/** The ids of every fact token in a piece of text, such as `new Set(["f1", "f3"])`. */
+/** The IDs of every fact token in a piece of text, such as `new Set(["f1", "f3"])`. */
 export function citedFactIds(text: string): Set<string> {
   return new Set([...text.matchAll(TOKEN)].map((match) => match[1] ?? ""));
 }
@@ -37,11 +38,14 @@ export function citedFactIds(text: string): Set<string> {
 /**
  * Check model text and fill its fact tokens.
  *
- * The text passes only if every figure in it is a token for a fact in `facts`. It fails on
- * digits in any script, number words and ordinals in English, Malay and Chinese, percentages,
- * currency, and signs, units or currency codes written against a token. On success each `{fN}`
- * is replaced by that fact's display text. If the word just before a token repeats the display's
- * first word ("About {f1}" with display "about USD 230"), the repeat is dropped.
+ * The text passes only if no figure the rules detect appears outside a token, and every token
+ * names a fact in `facts`. It fails on digits in any script; number words, fractions and
+ * ordinals in English, Malay and Chinese; percentages and currency; and signs, units or
+ * currency written next to a token. The README lists the known exceptions.
+ *
+ * On success each `{fN}` is replaced by that fact's display text. If the word just before a
+ * token repeats the display's first word ("About {f1}" with display "about USD 230"), the repeat
+ * is dropped; only the last 128 characters before the token are read for this.
  *
  * Pass an array to check several fields of one answer together (a summary, a list of causes):
  * `maxFacts` then counts across all of them, and the result is an array in the same order.
@@ -100,7 +104,7 @@ export function checkProse(input: string | readonly string[], facts: Facts, opti
 
   const { maxFacts } = options;
   if (maxFacts !== undefined && used.size > maxFacts) {
-    report("too-many-facts", `Use at most ${maxFacts} different facts across the answer.`);
+    report("too-many-facts", `Use at most ${maxFacts} distinct facts across the answer.`);
   }
   if (problems.size) throw new FactTokenError([...problems.values()]);
 

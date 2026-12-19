@@ -94,7 +94,7 @@ describe("token problems", () => {
 });
 
 describe("the maxFacts limit", () => {
-  it("counts different facts, not citations", () => {
+  it("counts distinct facts, not citations", () => {
     expect(problemsIn("{f1} and {f1} and {f1}", storeFacts(), 1)).toEqual([]);
     expect(problemsIn("{f1} and {f2}", storeFacts(), 1)).toEqual(["too-many-facts"]);
   });
@@ -115,7 +115,7 @@ describe("the maxFacts limit", () => {
   });
 
   it("says the limit in the message", () => {
-    expect(() => checkProse("{f1} and {f2}", storeFacts(), { maxFacts: 1 })).toThrow("Use at most 1 different facts across the answer.");
+    expect(() => checkProse("{f1} and {f2}", storeFacts(), { maxFacts: 1 })).toThrow("Use at most 1 distinct facts across the answer.");
   });
 
   it("with zero, allows prose with no facts at all", () => {

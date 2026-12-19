@@ -1,7 +1,7 @@
 {
   "name": "fact-tokens",
   "version": "0.1.0",
-  "description": "Stop a language model from inventing numbers: it cites figures as tokens like {f3}, and the checker fills them from your facts and rejects any number written outside a token.",
+  "description": "Keep a language model from writing its own numbers: it cites figures as tokens like {f3}, and a rule-based checker fills them from your facts and rejects the figures it detects outside a token.",
   "private": false,
   "license": "MIT",
   "author": "Vimallnath Kathirasan",

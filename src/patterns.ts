@@ -5,7 +5,7 @@
  * anything that still reads as a figure was written by the model, not taken from the facts.
  */
 
-/** A fact token: `{f1}`, `{f2}`, ... Ids start at 1 and have no leading zeros. */
+/** A fact token: `{f1}`, `{f2}`, ... IDs start at 1 and have no leading zeros. */
 export const TOKEN = /\{(f[1-9]\d*)\}/g;
 
 // ---------------------------------------------------------------------------------------------

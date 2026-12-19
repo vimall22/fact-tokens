@@ -1,6 +1,6 @@
 # fact-tokens
 
-A small TypeScript library: a language model cites figures only as tokens like `{f3}`, and `checkProse` fills each token from a `Facts` table and rejects any number the model wrote itself. Read `README.md` for the public story and API.
+A small TypeScript library: a language model cites figures only as tokens like `{f3}`, and `checkProse` fills each token from a `Facts` table and rejects the figures its rules detect in the model's own words. Read `README.md` for the public story and API.
 
 ## Commands
 
@@ -18,7 +18,7 @@ A small TypeScript library: a language model cites figures only as tokens like `
 
 ## The design rule
 
-- The model never writes a figure. Every number a reader sees comes from a fact's display, which your code wrote.
+- The goal: the model never writes a figure, so every number a reader sees comes from a fact's display, which your code wrote. The rules approximate that goal; keep the README's "Known limits" list exact whenever a rule changes.
 - When unsure, reject. A false rejection costs a retry; a missed figure costs a wrong number in front of a person.
 - Every new rule gets two tests: a sentence it must reject, and an ordinary sentence it must still pass.
 - Error messages are written for the model, so they can be sent back as-is. Keep them short and plain.
