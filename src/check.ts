@@ -47,7 +47,8 @@ export function citedFactIds(text: string): Set<string> {
  *
  * On success each `{fN}` is replaced by that fact's display text. If the word just before a
  * token repeats the display's first word ("About {f1}" with display "about USD 230"), the repeat
- * is dropped; only the last 128 characters before the token are read for this.
+ * is dropped. Both words must be followed by whitespace, they are compared case-insensitively,
+ * and only the last 128 UTF-16 code units of the filled text are read.
  *
  * Pass an array to check several fields of one answer together (a summary, a list of causes):
  * `maxFacts` then counts across all of them, and the result is an array in the same order.

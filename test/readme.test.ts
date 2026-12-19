@@ -67,6 +67,7 @@ describe("README known limits", () => {
     ["number words in another language", "Il y a trois commandes en retard."],
     ["a word that qualifies a figure", "About {f2} is due, under {f2} if we wait."],
     ["a fraction outside the patterns", "The supplier calls at a quarter past the hour."],
+    ["a sign further from a token than the 128-unit window", `The change is -${" ".repeat(200)}{f2}.`],
   ])("lets %s through: %s", (_name, text) => {
     expect(() => checkProse(text, readmeFacts())).not.toThrow();
   });

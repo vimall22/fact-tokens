@@ -28,6 +28,12 @@ describe("filling tokens", () => {
     expect(checkProse(`It comes to about {${total.id}}.`, facts)).toBe("It comes to about USD 230.");
   });
 
+  it("drops a repeated word only when whitespace follows it in both the text and the display", () => {
+    const facts = new Facts();
+    const single = facts.add("Status word", "about");
+    expect(checkProse(`It is about {${single.id}}.`, facts)).toBe("It is about about.");
+  });
+
   it("keeps the lead word when the sentence says something else", () => {
     const facts = new Facts();
     const total = facts.add("Restock order total", "about USD 230");

@@ -68,17 +68,17 @@ checkProse("{f9} are late.", facts);
 
 | The model writes | Examples | Why it is rejected |
 |---|---|---|
-| Digits, in any script | `5`, `12.50`, `２`, `٣`, `३`, `²`, `½`, `Ⅻ`, `③` | A figure the facts did not supply |
+| Unicode number characters, in any script | `5`, `12.50`, `２`, `٣`, `३`, `²`, `½`, `Ⅻ`, `③` | A figure the facts did not supply. Every character in Unicode's number category counts: digits in any script, superscripts, fractions, Roman numeral characters, circled numbers |
 | Number words and fractions | three, twenty-one, a hundred thousand, a dozen, half, twice, a third of | The same figure, spelled out |
 | Ordinals for dates, ranks or counts | on the fourth of May, the second-largest, the third week, arrived first | A date or a rank is a figure claim |
 | Percentages and currency anywhere | `%`, `‰`, percent, per cent, `$`, `€`, `₹`, `¥` | An amount needs a fact behind it |
 | A sign or operator next to a token | `-{f2}`, `+ {f2}`, `× {f1}`, `{f2} + more` | Changes the sign or makes a new figure |
 | Punctuation or a symbol that builds a new figure | `{f1}/{f4}`, `{f2}/kg`, `#{f1}`, `{f1}-day` | A ratio, rank or new unit the facts did not state |
-| Letters or digits touching a token | `{f2}k`, `x{f1}`, `{f1}th`, `{f1}0` | Multiplies, ranks or extends the figure |
+| Letters or digits touching a token | `{f2}k`, `x{f1}`, `{f1}th`, `{f1}0` | Multiplies, ranks or extends the figure. Chinese characters may touch a token, since Chinese puts no spaces between words; only the Chinese measure words, magnitudes and currency names listed in `src/patterns.ts` are rejected there |
 | A unit or magnitude after a token | `{f1} kg`, `{f2} bn`, `{f2} k`, `{f1} bps` | Relabels or multiplies the figure. Covers the units and magnitudes listed in `src/patterns.ts` |
-| Currency next to a token | `USD {f2}`, `{f2} EUR`, `RM {f2}`, `Rp {f2}`, `{f2} dollars` | Relabels the currency. Covers every code in ISO 4217 List One as published on 17 September 2026, plus the letter signs (RM, Rp, kr and others) and currency names (dollars, euros, ringgit and others) listed in `src/patterns.ts` |
-| Two tokens touching | `{f1}{f2}` | Reads as one run of digits |
-| Unknown or malformed tokens | `{f99}`, `{ f1 }`, `{F1}`, `{f01}`, any other `{` or `}` | Cites a fact that does not exist. Literal braces, as in JSON or code, are rejected too |
+| Currency next to a token | `USD {f2}`, `{f2} EUR`, `RM {f2}`, `Rp {f2}`, `{f2} dollars` | Relabels the currency. Covers every code in ISO 4217 List One as published on 17 September 2026, plus the letter signs (RM, Rp, kr and others) and currency names (dollars, euros, ringgit and others) listed in `src/patterns.ts`. ISO codes match in capitals only, because some are English words (ALL, TOP, TRY); 19 common codes also match in lower case (usd, eur, gbp, jpy, cny, myr, sgd, aud, cad, nzd, hkd, chf, inr, idr, thb, php, krw, twd, vnd) |
+| Two tokens touching, or joined by a mark that builds numbers | `{f1}{f2}`, `{f1}.{f2}`, `{f1},{f2}`, `{f1}:{f2}`, `{f1}-{f2}` | Reads as one figure: a run of digits, a decimal, a thousands group, a time or a range. A comma and a space (`{f1}, {f2}`) passes, and so do Chinese clause marks with no space (`{f1}，{f2}`, `{f1}：{f2}`, `{f1}、{f2}`) |
+| Unknown or malformed tokens | `{f99}`, `{ f1 }`, `{F1}`, `{f01}`, any other `{` or `}` | Cites a fact that does not exist. Literal braces outside valid tokens are rejected too |
 | Too many facts (optional) | more than `maxFacts` distinct facts | Keeps short answers focused |
 
 What still passes, because it claims no figure:
@@ -110,10 +110,11 @@ Digits are caught in every script, not only these three languages.
   - number words in other languages ("trois", "drei"), although digits are caught in any script;
   - words that qualify a figure ("about {f2}", "under {f2}", "more than {f1}"); if a hedge matters, put it in the display;
   - ordinal and fraction words outside the patterns in `src/patterns.ts` ("a quarter past the hour");
-  - units, currency signs and currency names next to a token that are not in the lists in `src/patterns.ts`.
+  - units, currency signs and currency names next to a token that are not in the lists in `src/patterns.ts`;
+  - a sign, unit or currency further from a token than the rules look: the rules about what sits next to a token read at most 128 UTF-16 code units on each side of it.
 - **Names with digits are rejected** ("the Q3 report", "shelf B2") unless they come from a fact. Register them as facts.
 - **Numbered lists are rejected** because of their digits. Ask the model for bullets.
-- **Literal braces are rejected.** Any `{` or `}` outside a valid token counts as a malformed token, so an answer with JSON or code in it fails. Check prose fields on their own.
+- **Literal braces outside valid tokens are rejected.** Any other `{` or `}` counts as a malformed token.
 - **It checks prose, not structure.** Validate structured output with a schema and run each free-text field through `checkProse`.
 - **The rules are regular expressions.** They will miss some forms and will sometimes reject an ordinary sentence. Where a phrase is ambiguous they lean toward rejecting, which costs a retry; a missed form costs a wrong number. Please report gaps as issues with an example sentence.
 
@@ -174,7 +175,7 @@ The table of figures a model may cite.
 
 - `facts.add(label, display, value?)` registers a figure and returns its `Fact`: `{ id, label, display }`, frozen. IDs run `f1`, `f2`, `f3` in the order added. Adding the same label, display and value again returns the existing fact. Put the unit, sign and currency in `display`. The optional `value` is a number your code can read back; it is kept in the table, not in the `Fact`.
 - `facts.get(id)` returns the fact with that ID, or `undefined`.
-- `facts.value(id)` returns the number registered with a fact, or `undefined`.
+- `facts.value(id)` returns the number stored with a fact, or `undefined`. Only finite numbers are stored: a `NaN` or infinite `value` passed to `add` is ignored.
 - `facts.all()` returns every fact in order, without values. Send this to the model.
 - `Facts.from(savedFacts)` rebuilds a table from a saved list of facts (such as `saved.facts`), keeping their IDs. Values are not restored, since a `Fact` does not carry one. It throws a `ZodError` if the list is malformed or repeats an ID.
 
@@ -183,9 +184,9 @@ The table of figures a model may cite.
 Checks model text and fills its tokens. Pass a string to get a string back, or an array of strings (several fields of one answer) to get an array back.
 
 - `options.maxFacts`: the maximum number of distinct facts the answer may cite, counted across every part. Citing one fact twice counts once. No limit by default.
-- If the word just before a token repeats the first word of its display ("About {f1}" with display "about USD 230"), the repeat is dropped. Only the last 128 characters before the token are read, so a word that starts further back is left alone.
+- If the filled text so far ends with a word and whitespace, and the display starts with the same word followed by whitespace, the display's first word is dropped ("About {f1}" with display "about USD 230" reads "About USD 230"). The words are compared case-insensitively, and only the last 128 UTF-16 code units of the filled text are read, so a word that starts further back is left alone.
 - Throws `FactTokenError` listing every problem found.
-- Checking takes time linear in the length of the input. Filling takes time linear in the input plus the filled output, which grows with the display text each token inserts. `maxFacts` limits distinct facts, not how often they are cited, so cap the input length if output size matters to you.
+- Checking takes time linear in the length of the input (long runs of combining marks are split before Unicode normalization, which would otherwise be quadratic in them). Filling takes time linear in the input plus the filled output, which grows with the display text each token inserts. `maxFacts` limits distinct facts, not how often they are cited, so cap the input length if output size matters to you.
 
 ### `FactTokenError`
 
@@ -194,8 +195,8 @@ An `Error` with `problems: { code, message }[]`, one entry per distinct problem.
 | Code | Meaning |
 |---|---|
 | `unknown-fact` | A token cites a fact that is not in the table |
-| `malformed-token` | A `{` or `}` that is not part of a valid token, including literal braces in JSON or code |
-| `touching-tokens` | Two tokens with nothing between them |
+| `malformed-token` | A `{` or `}` outside a valid token |
+| `touching-tokens` | Two tokens with nothing between them, or joined by a mark that builds numbers (`.`, `,`, `:`, `'`, a dash) |
 | `attached-to-token` | A sign, unit, currency, symbol or letter next to a token |
 | `digits` | Digits outside tokens |
 | `number-words` | Number words, fractions or ordinals that claim a figure |

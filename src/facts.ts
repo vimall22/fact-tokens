@@ -98,6 +98,7 @@ export class Facts {
    * @param value Optional machine value behind the display. Read it back with `value(id)` when the
    *   model picks a figure by ID (for example, which quantity to order) and your code needs the number.
    *   It is kept in the table, not in the returned `Fact`, so `all()` never sends it to the model.
+   *   Only finite numbers are stored; `NaN` and infinities are ignored.
    */
   add(label: string, display: string, value?: number): Fact {
     const key = keyOf(label, display, value);
@@ -115,7 +116,7 @@ export class Facts {
     return this.#byId.get(id);
   }
 
-  /** The machine value registered with a fact, if any. */
+  /** The finite number stored with a fact, if any. */
   value(id: string): number | undefined {
     return this.#values.get(id);
   }
